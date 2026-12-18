@@ -192,15 +192,24 @@
     .stat b { display: block; font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--text); line-height: 1.1; }
     .stat span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 
-    .scrub-hud {
-      position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: max(26px, env(safe-area-inset-bottom));
-      max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: 16px;
-      font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+    /* Side rail: one quiet indicator for all three dishes */
+    .rail {
+      position: fixed; z-index: 40; right: max(12px, calc(var(--pad) - 40px)); top: 50%;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px 9px 12px; border-radius: 999px;
+      background: rgba(21,17,14,.55); border: 1px solid rgba(243,233,220,.08);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transform: translate3d(12px, -50%, 0); opacity: 0; pointer-events: none;
+      transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1);
     }
-    .scrub-hud .track { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
-    .scrub-hud .fill { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-    .scrub-hud .loading { min-width: 7ch; text-align: right; transition: opacity .4s; }
-    .scrub-hud .loading.done { opacity: 0; }
+    .rail.on { opacity: 1; transform: translate3d(0, -50%, 0); }
+    .rail-num { font-family: var(--serif); font-size: 14px; line-height: 1; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
+    .rail-segs { display: flex; flex-direction: column; gap: 6px; }
+    .rail-segs i { display: block; width: 2px; height: 30px; border-radius: 2px; background: rgba(243,233,220,.14); overflow: hidden; }
+    .rail-segs b { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+    .rail-load { font-size: 9px; line-height: 1; letter-spacing: .04em; color: var(--muted); }
+    .rail-load:empty { display: none; }
+    .scrub.align-right .beats { padding-right: calc(var(--pad) + 36px); }
 
     /* ---------- Section shells ---------- */
     .section { padding: clamp(90px, 12vw, 150px) var(--pad); position: relative; }
@@ -395,11 +404,6 @@
             <a href="#book" class="btn btn-primary">Book a table</a>
           </div>
         </div>
-        <div class="scrub-hud" aria-hidden="true">
-          <span>01 / 03</span>
-          <div class="track"><div class="fill"></div></div>
-          <span class="loading">0%</span>
-        </div>
       </div>
     </section>
 
@@ -428,11 +432,6 @@
             <a href="#book" class="btn btn-primary">Book a table</a>
           </div>
         </div>
-        <div class="scrub-hud" aria-hidden="true">
-          <span>02 / 03</span>
-          <div class="track"><div class="fill"></div></div>
-          <span class="loading">0%</span>
-        </div>
       </div>
     </section>
 
@@ -460,11 +459,6 @@
             </ul>
             <a href="#menu" class="btn btn-primary">See the full menu</a>
           </div>
-        </div>
-        <div class="scrub-hud" aria-hidden="true">
-          <span>03 / 03</span>
-          <div class="track"><div class="fill"></div></div>
-          <span class="loading">0%</span>
         </div>
       </div>
     </section>
@@ -656,6 +650,12 @@
     </section>
   </main>
 
+  <div class="rail" id="rail" aria-hidden="true">
+    <span class="rail-num">01</span>
+    <div class="rail-segs"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <span class="rail-load"></span>
+  </div>
+
   <footer>
     <div class="foot">
       <a href="#top" class="logo">
@@ -765,8 +765,6 @@
         this.drawn = -1;
         this.dirty = true;
         this.started = false;
-        this.fill = section.querySelector('.fill');
-        this.loadLabel = section.querySelector('.loading');
         this.beats = [...section.querySelectorAll('.beat')].map(el => ({
           el, a: +el.dataset.in, b: +el.dataset.out, live: null,
         }));
@@ -788,9 +786,6 @@
           img.onload = () => {
             const done = () => {
               this.frames[i] = img; this.loaded++; this.dirty = true;
-              const pct = Math.round(this.loaded / this.count * 100);
-              this.loadLabel.textContent = pct + '%';
-              if (this.loaded === this.count) this.loadLabel.classList.add('done');
               res();
             };
             img.decode ? img.decode().then(done, done) : done();
@@ -878,7 +873,7 @@
           this.drawn = this.frames[idx] ? idx : -1; // redraw once the exact frame lands
           this.dirty = false;
         }
-        this.fill.style.transform = `scaleX(${p})`;
+        this.p = p;
         for (const bt of this.beats) {
           const f = 0.06;
           const o = clamp((p - bt.a) / f) * clamp((bt.b - p) / f);
@@ -906,7 +901,30 @@
     scrubs.forEach(s => { nearIO.observe(s.section); viewIO.observe(s.section); });
     scrubs[0].start(); // the burger is right below the hero
 
-    const loop = () => { for (const s of active) s.update(); requestAnimationFrame(loop); };
+    const rail = document.getElementById('rail');
+    const railNum = rail.querySelector('.rail-num');
+    const railLoad = rail.querySelector('.rail-load');
+    const railBars = [...rail.querySelectorAll('b')];
+    let railIdx = -1, railOn = false;
+    const updateRail = () => {
+      // The pinned section is the one whose top has passed and whose stage still fills the screen
+      const idx = scrubs.findIndex(s => {
+        const r = s.section.getBoundingClientRect();
+        return r.top <= 1 && r.bottom >= s.stage.offsetHeight * 0.6;
+      });
+      const on = idx > -1;
+      if (on !== railOn) { railOn = on; rail.classList.toggle('on', on); }
+      if (!on) return;
+      if (idx !== railIdx) { railIdx = idx; railNum.textContent = '0' + (idx + 1); }
+      const cur = scrubs[idx];
+      railBars.forEach((b, i) => {
+        const v = i < idx ? 1 : i > idx ? 0 : cur.p || 0;
+        b.style.transform = `scaleY(${v.toFixed(4)})`;
+      });
+      const pct = Math.round(cur.loaded / cur.count * 100);
+      railLoad.textContent = pct < 100 ? pct + '%' : '';
+    };
+    const loop = () => { for (const s of active) s.update(); updateRail(); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
 
     /* ---------- Menu filter ---------- */
