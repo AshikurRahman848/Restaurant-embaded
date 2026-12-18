@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ember Grill — Wood-Fire Kitchen</title>
+  <meta name="description" content="Ember Grill: smash burgers, cheese-pull pasta and molten chocolate cake, cooked over open flame. Book a table." />
+  <meta name="theme-color" content="#15110e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="frames/burger/lg/001.webp" media="(min-width: 700px)" />
+  <link rel="preload" as="image" href="frames/burger/sm/001.webp" media="(max-width: 699px)" />
+  <style>
+    :root {
+      --bg: #15110e;
+      --bg-2: #1c1713;
+      --bg-3: #241d18;
+      --line: rgba(243, 233, 220, 0.1);
+      --line-2: rgba(243, 233, 220, 0.18);
+      --text: #f3e9dc;
+      --muted: #b3a494;
+      --accent: #ff8a3d;
+      --accent-soft: rgba(255, 138, 61, 0.14);
+      --accent-ink: #1d1007;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --pad: clamp(20px, 5vw, 64px);
+      --max: 1240px;
+      --radius: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    img, canvas { display: block; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .serif { font-family: var(--serif); }
+    em { font-style: italic; color: var(--accent); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; padding: 0 24px;
+      border-radius: 999px; border: 1px solid transparent;
+      font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
+      transition: transform .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px -10px rgba(255,138,61,.6); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -12px rgba(255,138,61,.75); }
+    .btn-ghost { border-color: var(--line-2); background: rgba(243,233,220,.03); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      padding: 14px var(--pad);
+      padding-top: max(14px, env(safe-area-inset-top));
+      transition: background-color .35s ease, border-color .35s ease, backdrop-filter .35s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled {
+      background: rgba(21, 17, 14, 0.72);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-bottom-color: var(--line);
+    }
+    .nav-inner { max-width: var(--max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+    .logo-mark { width: 30px; height: 30px; }
+    .nav-links { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { text-decoration: none; font-size: 14px; color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav .btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; min-height: 100svh; display: grid; place-items: center;
+      padding: 120px var(--pad) 90px; overflow: hidden; isolation: isolate; text-align: center;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: auto -20% -45% -20%; height: 85%; z-index: -2;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,138,61,.38), rgba(255,92,30,.12) 38%, transparent 68%);
+      animation: breathe 6s ease-in-out infinite;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(21,17,14,0) 72%, var(--bg) 100%),
+        radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(10,8,6,.65) 100%);
+    }
+    @keyframes breathe { 0%,100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+    #embers { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+    .hero-inner { max-width: 920px; }
+    .hero h1 {
+      font-family: var(--serif); font-weight: 400; font-optical-sizing: auto;
+      font-size: clamp(48px, 9.5vw, 128px); line-height: .95; letter-spacing: -0.035em;
+      margin: 22px 0 26px;
+    }
+    .hero h1 em { font-weight: 300; }
+    .nowrap { white-space: nowrap; }
+    .hero p.lead { max-width: 560px; margin: 0 auto 36px; color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .hero-meta {
+      position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
+      display: flex; justify-content: center; gap: clamp(16px, 4vw, 48px); flex-wrap: wrap;
+      font-size: 13px; color: var(--muted); padding: 0 var(--pad);
+    }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    @keyframes up { to { opacity: 1; transform: none; } }
+
+    /* Hero intro: soft blur-to-sharp, word by word, on one long easing curve */
+    .hero-inner { will-change: transform, opacity; }
+    .hero .eyebrow { opacity: 0; letter-spacing: .5em; animation: track 1.6s cubic-bezier(.16,1,.3,1) .1s forwards; }
+    .hero h1 .w {
+      display: inline-block; opacity: 0;
+      transform: translateY(.38em) rotate(1.5deg); filter: blur(14px);
+      animation: word 1.5s cubic-bezier(.16,1,.3,1) forwards;
+      animation-delay: calc(.35s + var(--i) * .14s);
+    }
+    .hero .lead, .hero .hero-ctas {
+      opacity: 0; transform: translateY(18px); filter: blur(8px);
+      animation: word 1.4s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    .hero .lead { animation-delay: 1s; }
+    .hero .hero-ctas { animation-delay: 1.2s; }
+    .hero .hero-meta { opacity: 0; animation: fade 1.6s ease 1.5s forwards; }
+    @keyframes word { to { opacity: 1; transform: none; filter: blur(0); } }
+    @keyframes track { to { opacity: 1; letter-spacing: .22em; } }
+    @keyframes fade { to { opacity: 1; } }
+
+    /* ---------- Scroll-scrubbed dish sections ---------- */
+    .scrub { position: relative; height: var(--len, 420vh); }
+    .stage {
+      position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+      background: var(--bg);
+    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(to bottom, var(--bg) 0%, rgba(21,17,14,0) 16%, rgba(21,17,14,0) 72%, var(--bg) 100%),
+        linear-gradient(var(--shade-dir, 90deg), rgba(21,17,14,.94) 0%, rgba(21,17,14,.7) 30%, rgba(21,17,14,.25) 50%, rgba(21,17,14,0) 64%);
+    }
+    .scrub.align-right { --shade-dir: 270deg; }
+
+    .beats {
+      position: absolute; inset: 0; z-index: 2;
+      max-width: var(--max); margin: 0 auto; padding: 0 var(--pad);
+      display: grid; align-items: center; pointer-events: none;
+    }
+    .beat {
+      grid-area: 1 / 1; max-width: 460px; opacity: 0; will-change: opacity, transform;
+    }
+    .align-right .beat { justify-self: end; text-align: right; }
+    .beat.live { pointer-events: auto; }
+    .beat h2 {
+      font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 88px);
+      line-height: .98; letter-spacing: -0.03em; margin: 14px 0 0;
+    }
+    .beat h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; }
+    .beat p { color: #cdbfae; font-size: clamp(15px, 1.3vw, 18px); margin: 0; }
+    .beat h2, .beat h3, .beat p, .stat { text-shadow: 0 2px 20px rgba(10,7,5,.85), 0 0 2px rgba(10,7,5,.6); }
+    .beat .price { font-family: var(--serif); font-size: clamp(40px, 4.5vw, 60px); color: var(--accent); line-height: 1; margin: 0 0 6px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+    .align-right .tags { justify-content: flex-end; }
+    .tags li { list-style: none; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); background: rgba(21,17,14,.4); }
+    .tags { padding: 0; }
+    .stat-row { display: flex; gap: 28px; margin-top: 22px; }
+    .align-right .stat-row { justify-content: flex-end; }
+    .stat b { display: block; font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--text); line-height: 1.1; }
+    .stat span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+    .scrub-hud {
+      position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: max(26px, env(safe-area-inset-bottom));
+      max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: 16px;
+      font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+    }
+    .scrub-hud .track { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .scrub-hud .fill { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+    .scrub-hud .loading { min-width: 7ch; text-align: right; transition: opacity .4s; }
+    .scrub-hud .loading.done { opacity: 0; }
+
+    /* ---------- Section shells ---------- */
+    .section { padding: clamp(90px, 12vw, 150px) var(--pad); position: relative; }
+    .wrap { max-width: var(--max); margin: 0 auto; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; flex-wrap: wrap; margin-bottom: 44px; }
+    .section-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.5vw, 72px); line-height: 1; letter-spacing: -0.03em; margin: 14px 0 0; }
+    .section-head p { color: var(--muted); max-width: 420px; margin: 0; }
+
+    /* ---------- Menu ---------- */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 30px; }
+    .chip {
+      min-height: 40px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line-2); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500;
+      transition: all .2s;
+    }
+    .chip:hover { color: var(--text); border-color: rgba(243,233,220,.35); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .dish {
+      position: relative; padding: 24px; border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--bg-2), rgba(28,23,19,.6));
+      border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 10px; min-height: 190px;
+      transition: border-color .25s, transform .25s, opacity .3s;
+    }
+    .dish:hover { border-color: rgba(255,138,61,.45); transform: translateY(-3px); }
+    .dish[hidden] { display: none; }
+    .dish-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .dish h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; margin: 0; }
+    .dish .amt { font-family: var(--serif); font-size: 22px; color: var(--accent); white-space: nowrap; font-variant-numeric: lining-nums; }
+    .dish p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .dish .cat { margin-top: auto; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(179,164,148,.75); }
+    .badge {
+      position: absolute; top: -10px; right: 18px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+    }
+    .menu-note { margin-top: 22px; font-size: 13px; color: var(--muted); }
+
+    /* ---------- Booking ---------- */
+    .booking { background: radial-gradient(ellipse at 15% 0%, rgba(255,138,61,.12), transparent 55%), var(--bg); border-top: 1px solid var(--line); }
+    .booking-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 90px); align-items: start; }
+    .booking-copy h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.5vw, 72px); line-height: 1; letter-spacing: -0.03em; margin: 14px 0 20px; }
+    .booking-copy p { color: var(--muted); margin: 0 0 30px; max-width: 420px; }
+    .info { display: grid; gap: 18px; padding: 0; margin: 0; }
+    .info li { list-style: none; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+    .info .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .info .ic svg { width: 18px; height: 18px; }
+    .info b { display: block; font-weight: 600; font-size: 15px; }
+    .info span { color: var(--muted); font-size: 14px; }
+
+    .form-card {
+      position: relative; padding: clamp(22px, 3.5vw, 40px); border-radius: 24px;
+      background: var(--bg-2); border: 1px solid var(--line);
+      box-shadow: 0 40px 80px -40px rgba(0,0,0,.7);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--line-2);
+      font-size: 16px; /* prevents iOS zoom */
+      transition: border-color .2s, box-shadow .2s;
+      color-scheme: dark;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field select {
+      appearance: none; -webkit-appearance: none; padding-right: 40px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23b3a494' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .field.invalid input, .field.invalid select { border-color: #ff6b5b; }
+    .err { font-size: 12.5px; color: #ff8f80; min-height: 0; display: none; }
+    .field.invalid .err { display: block; }
+    .guests { display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); min-height: 50px; }
+    .guests button { width: 50px; align-self: stretch; border: 0; background: transparent; cursor: pointer; font-size: 20px; color: var(--muted); }
+    .guests button:hover { color: var(--accent); }
+    .guests output { flex: 1; text-align: center; font-weight: 600; }
+    .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+    .form-foot small { color: var(--muted); font-size: 12.5px; max-width: 300px; }
+    .success { display: none; text-align: center; padding: 30px 6px; }
+    .form-card.done form { display: none; }
+    .form-card.done .success { display: block; animation: up .6s ease forwards; }
+    .success .tick { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .success h3 { font-family: var(--serif); font-weight: 400; font-size: 34px; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .success p { color: var(--muted); margin: 0 auto 24px; max-width: 380px; }
+
+    /* ---------- Footer ---------- */
+    footer { border-top: 1px solid var(--line); padding: 40px var(--pad) max(40px, env(safe-area-inset-bottom)); }
+    .foot { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 13px; }
+    .foot .logo { font-size: 18px; color: var(--text); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .booking-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-aspect-ratio: 9/10) {
+      /* Portrait: media sits in the upper half, copy underneath */
+      .stage::after {
+        background: linear-gradient(to bottom, rgba(21,17,14,0) 50%, rgba(21,17,14,.85) 66%, var(--bg) 78%);
+      }
+      .beats { align-items: end; padding-bottom: calc(max(26px, env(safe-area-inset-bottom)) + 46px); }
+      .beat, .align-right .beat { justify-self: start; text-align: left; max-width: 520px; }
+      .align-right .tags, .align-right .stat-row { justify-content: flex-start; }
+      .beat h2 { font-size: clamp(40px, 11vw, 64px); }
+    }
+    @media (max-width: 560px) {
+      .scrub { --len: 320vh !important; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero-meta { font-size: 12px; gap: 10px 18px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .stat b { font-size: 24px; }
+      .tags { margin: 14px 0 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero::before { animation: none; }
+      .hero .eyebrow, .hero h1 .w, .hero .lead, .hero .hero-ctas, .hero .hero-meta { animation: none; opacity: 1; transform: none; filter: none; letter-spacing: .22em; }
+      .hero h1 .w { letter-spacing: inherit; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#top" class="logo" aria-label="Ember Grill home">
+        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 3c1.4 4.6 6.8 7.6 6.8 14.2A6.8 6.8 0 0 1 16 24a6.8 6.8 0 0 1-6.8-6.8c0-3.3 1.8-5.3 3.4-7 .2 2.2 1.2 3.6 2.8 4.3C15 10.8 14.6 6.8 16 3Z" fill="#ff8a3d"/>
+          <path d="M6 28h20" stroke="#f3e9dc" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+        </svg>
+        Ember Grill
+      </a>
+      <ul class="nav-links">
+        <li><a href="#burger">Burger</a></li>
+        <li><a href="#pasta">Pasta</a></li>
+        <li><a href="#cake">Dessert</a></li>
+        <li><a href="#menu">Menu</a></li>
+      </ul>
+      <a href="#book" class="btn btn-primary">Book a table</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas id="embers" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div class="eyebrow">Wood-fire kitchen · Dhaka</div>
+        <h1 id="hero-title"><span class="w" style="--i:0">Cooked</span> <span class="w" style="--i:1">over</span> <span class="nowrap"><em class="w" style="--i:2">open</em> <em class="w" style="--i:3">flame</em><span class="w" style="--i:4">.</span></span></h1>
+        <p class="lead">Hardwood coals, cast iron and patience. Smash burgers with lacy edges, pasta that pulls, and chocolate that pours. Scroll to watch them come together.</p>
+        <div class="hero-ctas">
+          <a href="#book" class="btn btn-primary">Reserve tonight
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#menu" class="btn btn-ghost">View the menu</a>
+        </div>
+      </div>
+      <div class="hero-meta" aria-label="Restaurant details">
+        <span>Open daily 12pm – 11pm</span>
+        <span>Road 11, Banani</span>
+        <span>Charcoal &amp; hardwood only</span>
+      </div>
+    </section>
+
+    <!-- ================= BURGER ================= -->
+    <section class="scrub" id="burger" data-seq="burger" data-count="96" style="--len: 400vh" aria-label="The Ember Smash Stack">
+      <div class="stage">
+        <canvas role="img" aria-label="A double cheeseburger assembling in slow motion, layer by layer"></canvas>
+        <div class="beats">
+          <div class="beat" data-in="-0.2" data-out="0.3">
+            <div class="eyebrow">01 — Signature burger</div>
+            <h2>The Ember<br /><em>Smash Stack</em></h2>
+          </div>
+          <div class="beat" data-in="0.36" data-out="0.64">
+            <h3>Two patties. Pressed hard. Seared harder.</h3>
+            <p>Fresh-ground chuck and brisket, smashed onto a 260°C griddle for a crust you can hear. Aged cheddar melts into every crevice.</p>
+            <div class="stat-row">
+              <div class="stat"><b>260°C</b><span>Griddle</span></div>
+              <div class="stat"><b>2 × 110g</b><span>Patties</span></div>
+            </div>
+          </div>
+          <div class="beat" data-in="0.70" data-out="1.2">
+            <div class="price">৳ 890</div>
+            <ul class="tags">
+              <li>Brioche bun</li><li>Aged cheddar</li><li>Dill pickles</li><li>Ember sauce</li>
+            </ul>
+            <a href="#book" class="btn btn-primary">Book a table</a>
+          </div>
+        </div>
+        <div class="scrub-hud" aria-hidden="true">
+          <span>01 / 03</span>
+          <div class="track"><div class="fill"></div></div>
+          <span class="loading">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PASTA ================= -->
+    <section class="scrub align-right" id="pasta" data-seq="pasta" data-count="120" style="--len: 440vh" aria-label="Cheese-Pull Bolognese">
+      <div class="stage">
+        <canvas role="img" aria-label="A fork twirls spaghetti bolognese and lifts it with long strands of melted cheese"></canvas>
+        <div class="beats">
+          <div class="beat" data-in="-0.2" data-out="0.3">
+            <div class="eyebrow">02 — Fresh pasta</div>
+            <h2>Cheese-Pull<br /><em>Bolognese</em></h2>
+          </div>
+          <div class="beat" data-in="0.36" data-out="0.64">
+            <h3>Six hours on the coals. One twirl.</h3>
+            <p>Beef and pork ragù simmered low beside the fire, tossed through spaghetti and blanketed with fior di latte that stretches as far as your fork does.</p>
+            <div class="stat-row">
+              <div class="stat"><b>6 hrs</b><span>Slow ragù</span></div>
+              <div class="stat"><b>Daily</b><span>Fresh pasta</span></div>
+            </div>
+          </div>
+          <div class="beat" data-in="0.70" data-out="1.2">
+            <div class="price">৳ 950</div>
+            <ul class="tags">
+              <li>Bronze-cut spaghetti</li><li>Fior di latte</li><li>San Marzano</li><li>Basil</li>
+            </ul>
+            <a href="#book" class="btn btn-primary">Book a table</a>
+          </div>
+        </div>
+        <div class="scrub-hud" aria-hidden="true">
+          <span>02 / 03</span>
+          <div class="track"><div class="fill"></div></div>
+          <span class="loading">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAKE ================= -->
+    <section class="scrub" id="cake" data-seq="cake" data-count="120" style="--len: 440vh" aria-label="Molten Ganache Cake">
+      <div class="stage">
+        <canvas role="img" aria-label="Warm chocolate ganache pours over a two-layer chocolate cake and pools around it"></canvas>
+        <div class="beats">
+          <div class="beat" data-in="-0.2" data-out="0.3">
+            <div class="eyebrow">03 — To finish</div>
+            <h2>Molten<br /><em>Ganache Cake</em></h2>
+          </div>
+          <div class="beat" data-in="0.36" data-out="0.64">
+            <h3>Poured at the table, still warm.</h3>
+            <p>Two layers of dark cocoa sponge, then a slow cascade of 70% Belgian chocolate ganache, finished with a pinch of smoked salt from our own embers.</p>
+            <div class="stat-row">
+              <div class="stat"><b>70%</b><span>Dark cocoa</span></div>
+              <div class="stat"><b>Smoked</b><span>Sea salt</span></div>
+            </div>
+          </div>
+          <div class="beat" data-in="0.70" data-out="1.2">
+            <div class="price">৳ 690</div>
+            <ul class="tags">
+              <li>Belgian chocolate</li><li>Cocoa sponge</li><li>Smoked salt</li><li>Vanilla cream</li>
+            </ul>
+            <a href="#menu" class="btn btn-primary">See the full menu</a>
+          </div>
+        </div>
+        <div class="scrub-hud" aria-hidden="true">
+          <span>03 / 03</span>
+          <div class="track"><div class="fill"></div></div>
+          <span class="loading">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MENU ================= -->
+    <section class="section" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">The menu</div>
+            <h2 id="menu-title">Everything <em>touches fire</em>.</h2>
+          </div>
+          <p>A short menu, cooked properly. Prices in Bangladeshi Taka and include VAT.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter menu">
+          <button class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" data-filter="grill" aria-pressed="false">Grill</button>
+          <button class="chip" data-filter="pasta" aria-pressed="false">Pasta</button>
+          <button class="chip" data-filter="sides" aria-pressed="false">Sides</button>
+          <button class="chip" data-filter="dessert" aria-pressed="false">Dessert</button>
+          <button class="chip" data-filter="drinks" aria-pressed="false">Drinks</button>
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+          <article class="dish" data-cat="grill">
+            <span class="badge">Signature</span>
+            <div class="dish-top"><h3>Ember Smash Stack</h3><span class="amt">৳ 890</span></div>
+            <p>Double smashed chuck-brisket, aged cheddar, pickles, ember sauce, toasted brioche.</p>
+            <span class="cat">Grill</span>
+          </article>
+          <article class="dish" data-cat="grill">
+            <div class="dish-top"><h3>Smoked Brisket Burger</h3><span class="amt">৳ 1,150</span></div>
+            <p>12-hour hickory brisket, caramelised onion, smoked gouda, pickled jalapeño.</p>
+            <span class="cat">Grill</span>
+          </article>
+          <article class="dish" data-cat="grill">
+            <div class="dish-top"><h3>Coal-Fired Ribeye, 300g</h3><span class="amt">৳ 2,890</span></div>
+            <p>Grain-fed ribeye cooked directly on the coals, bone-marrow butter, chimichurri.</p>
+            <span class="cat">Grill</span>
+          </article>
+          <article class="dish" data-cat="grill">
+            <div class="dish-top"><h3>Peri-Peri Half Chicken</h3><span class="amt">৳ 1,190</span></div>
+            <p>Overnight-brined, flame-blistered, bird's-eye chilli glaze and charred lemon.</p>
+            <span class="cat">Grill</span>
+          </article>
+          <article class="dish" data-cat="pasta">
+            <span class="badge">Signature</span>
+            <div class="dish-top"><h3>Cheese-Pull Bolognese</h3><span class="amt">৳ 950</span></div>
+            <p>Six-hour ragù, bronze-cut spaghetti, a blanket of melted fior di latte.</p>
+            <span class="cat">Pasta</span>
+          </article>
+          <article class="dish" data-cat="pasta">
+            <div class="dish-top"><h3>Truffle Mushroom Tagliatelle</h3><span class="amt">৳ 1,250</span></div>
+            <p>Wood-roasted mushrooms, brown butter, parmesan, black truffle oil.</p>
+            <span class="cat">Pasta</span>
+          </article>
+          <article class="dish" data-cat="pasta">
+            <div class="dish-top"><h3>Chilli Prawn Linguine</h3><span class="amt">৳ 1,350</span></div>
+            <p>Grilled tiger prawns, garlic, chilli, cherry tomatoes, lemon zest.</p>
+            <span class="cat">Pasta</span>
+          </article>
+          <article class="dish" data-cat="sides">
+            <div class="dish-top"><h3>Triple-Cooked Fries</h3><span class="amt">৳ 350</span></div>
+            <p>Hand-cut, blanched, fried twice. Smoked salt and garlic aioli.</p>
+            <span class="cat">Sides</span>
+          </article>
+          <article class="dish" data-cat="sides">
+            <div class="dish-top"><h3>Loaded Ember Fries</h3><span class="amt">৳ 520</span></div>
+            <p>Our fries under cheddar sauce, pulled brisket, spring onion and chilli.</p>
+            <span class="cat">Sides</span>
+          </article>
+          <article class="dish" data-cat="sides">
+            <div class="dish-top"><h3>Charred Corn</h3><span class="amt">৳ 320</span></div>
+            <p>Coal-roasted cob, chipotle butter, feta, lime.</p>
+            <span class="cat">Sides</span>
+          </article>
+          <article class="dish" data-cat="dessert">
+            <span class="badge">Signature</span>
+            <div class="dish-top"><h3>Molten Ganache Cake</h3><span class="amt">৳ 690</span></div>
+            <p>Cocoa sponge, warm 70% Belgian ganache poured at the table, smoked salt.</p>
+            <span class="cat">Dessert</span>
+          </article>
+          <article class="dish" data-cat="dessert">
+            <div class="dish-top"><h3>Burnt Basque Cheesecake</h3><span class="amt">৳ 620</span></div>
+            <p>Caramelised top, creamy centre, seasonal fruit compote.</p>
+            <span class="cat">Dessert</span>
+          </article>
+          <article class="dish" data-cat="drinks">
+            <div class="dish-top"><h3>Smoked Orange Cold Brew</h3><span class="amt">৳ 380</span></div>
+            <p>18-hour cold brew, flamed orange peel, a touch of smoked honey.</p>
+            <span class="cat">Drinks</span>
+          </article>
+          <article class="dish" data-cat="drinks">
+            <div class="dish-top"><h3>Mint Lemonade</h3><span class="amt">৳ 280</span></div>
+            <p>Fresh lime, crushed mint, a little sea salt.</p>
+            <span class="cat">Drinks</span>
+          </article>
+        </div>
+        <p class="menu-note">Tell us about allergies when you book. Everything is halal.</p>
+      </div>
+    </section>
+
+    <!-- ================= BOOKING ================= -->
+    <section class="section booking" id="book" aria-labelledby="book-title">
+      <div class="wrap booking-grid">
+        <div class="booking-copy">
+          <div class="eyebrow">Reservations</div>
+          <h2 id="book-title">Pull up a chair <em>by the fire</em>.</h2>
+          <p>Book up to 30 days ahead. For 12 or more guests, or to book the whole room, call us and we'll plan it with you.</p>
+          <ul class="info">
+            <li>
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
+              <div><b>Road 11, Banani</b><span>Dhaka 1213 · Parking available</span></div>
+            </li>
+            <li>
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div><b>Open daily, 12pm – 11pm</b><span>Kitchen takes last orders at 10:30pm</span></div>
+            </li>
+            <li>
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+              <div><b>+880 1700-000000</b><span>Sample number for this demo</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card" id="form-card">
+          <form id="booking-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">Full name</label>
+                <input id="name" name="name" autocomplete="name" required placeholder="Your name" />
+                <span class="err">Please enter your name.</span>
+              </div>
+              <div class="field">
+                <label for="phone">Mobile number</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01XXX-XXXXXX" />
+                <span class="err">Enter a Bangladeshi mobile number, like 01712-345678.</span>
+              </div>
+              <div class="field">
+                <label for="date">Date</label>
+                <input id="date" name="date" type="date" required />
+                <span class="err">Choose a date within the next 30 days.</span>
+              </div>
+              <div class="field">
+                <label for="time">Time</label>
+                <select id="time" name="time" required>
+                  <option value="">Select a time</option>
+                </select>
+                <span class="err">Choose a time.</span>
+              </div>
+              <div class="field">
+                <label id="guests-label">Guests</label>
+                <div class="guests" role="group" aria-labelledby="guests-label">
+                  <button type="button" data-step="-1" aria-label="Fewer guests">−</button>
+                  <output id="guests-out" aria-live="polite">2 guests</output>
+                  <button type="button" data-step="1" aria-label="More guests">+</button>
+                </div>
+                <input type="hidden" name="guests" id="guests" value="2" />
+              </div>
+              <div class="field">
+                <label for="occasion">Occasion (optional)</label>
+                <select id="occasion" name="occasion">
+                  <option value="">None</option>
+                  <option>Birthday</option>
+                  <option>Anniversary</option>
+                  <option>Date night</option>
+                  <option>Business</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="notes">Allergies or requests (optional)</label>
+                <textarea id="notes" name="notes" placeholder="A table near the grill, a high chair, a nut allergy…"></textarea>
+              </div>
+            </div>
+            <div class="form-foot">
+              <small>We'll call or text to confirm within an hour. Tables are held for 15 minutes.</small>
+              <button type="submit" class="btn btn-primary">Request table</button>
+            </div>
+          </form>
+          <div class="success" role="status" aria-live="polite">
+            <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3>See you soon.</h3>
+            <p id="success-text"></p>
+            <button type="button" class="btn btn-ghost" id="book-again">Make another booking</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <a href="#top" class="logo">
+        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="width:24px;height:24px">
+          <path d="M16 3c1.4 4.6 6.8 7.6 6.8 14.2A6.8 6.8 0 0 1 16 24a6.8 6.8 0 0 1-6.8-6.8c0-3.3 1.8-5.3 3.4-7 .2 2.2 1.2 3.6 2.8 4.3C15 10.8 14.6 6.8 16 3Z" fill="#ff8a3d"/>
+        </svg>
+        Ember Grill
+      </a>
+      <span>© 2026 Ember Grill · Sample restaurant concept</span>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+    /* ---------- Nav background on scroll ---------- */
+    const nav = document.getElementById('nav');
+    const onNav = () => nav.classList.toggle('scrolled', scrollY > 40);
+    addEventListener('scroll', onNav, { passive: true });
+    onNav();
+
+    /* ---------- Hero exit: drifts up, softens and fades as the burger rises in ---------- */
+    (() => {
+      if (reduceMotion) return;
+      const hero = document.querySelector('.hero');
+      const inner = hero.querySelector('.hero-inner');
+      const meta = hero.querySelector('.hero-meta');
+      let ticking = false;
+      const apply = () => {
+        ticking = false;
+        const p = clamp(scrollY / (hero.offsetHeight * 0.75));
+        const e = p * p * (3 - 2 * p); // smoothstep
+        inner.style.transform = `translate3d(0, ${(-e * 90).toFixed(1)}px, 0) scale(${(1 - e * 0.06).toFixed(4)})`;
+        inner.style.opacity = (1 - e).toFixed(3);
+        meta.style.transform = `translate3d(0, ${(e * 30).toFixed(1)}px, 0)`;
+        meta.style.setProperty('opacity', (1 - clamp(e * 1.6)).toFixed(3), p > 0 ? 'important' : '');
+      };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+      apply();
+    })();
+
+    /* ---------- Hero embers ---------- */
+    (() => {
+      const c = document.getElementById('embers');
+      if (!c || reduceMotion) return;
+      const ctx = c.getContext('2d');
+      let w, h, dpr, parts = [], running = false, raf;
+      const resize = () => {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        w = c.clientWidth; h = c.clientHeight;
+        c.width = w * dpr; c.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const n = Math.round(clamp(w / 18, 24, 80));
+        parts = Array.from({ length: n }, () => spawn(true));
+      };
+      const spawn = (anywhere) => ({
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : h + 10,
+        r: Math.random() * 1.8 + 0.5,
+        vy: Math.random() * 0.6 + 0.25,
+        drift: Math.random() * Math.PI * 2,
+        life: Math.random() * 0.5 + 0.5,
+      });
+      const tick = () => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of parts) {
+          p.y -= p.vy; p.drift += 0.02; p.x += Math.sin(p.drift) * 0.35;
+          const fade = clamp(p.y / h) * p.life;
+          if (p.y < -10) Object.assign(p, spawn(false));
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
+          g.addColorStop(0, `rgba(255,180,110,${0.9 * fade})`);
+          g.addColorStop(0.35, `rgba(255,138,61,${0.45 * fade})`);
+          g.addColorStop(1, 'rgba(255,90,20,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2); ctx.fill();
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      resize();
+      addEventListener('resize', resize);
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !running) { running = true; tick(); }
+        else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+      }).observe(c);
+    })();
+
+    /* ---------- Scroll-scrubbed frame sequences ---------- */
+    const pxWidth = innerWidth * Math.min(devicePixelRatio || 1, 2);
+    const SIZE = pxWidth > 1100 ? 'lg' : 'sm';
+    const BG = '#15110e';
+
+    class Scrub {
+      constructor(section) {
+        this.section = section;
+        this.stage = section.querySelector('.stage');
+        this.canvas = section.querySelector('canvas');
+        this.ctx = this.canvas.getContext('2d', { alpha: false });
+        this.name = section.dataset.seq;
+        this.count = +section.dataset.count;
+        this.textRight = section.classList.contains('align-right');
+        this.frames = new Array(this.count);
+        this.loaded = 0;
+        this.current = 0;
+        this.drawn = -1;
+        this.dirty = true;
+        this.started = false;
+        this.fill = section.querySelector('.fill');
+        this.loadLabel = section.querySelector('.loading');
+        this.beats = [...section.querySelectorAll('.beat')].map(el => ({
+          el, a: +el.dataset.in, b: +el.dataset.out, live: null,
+        }));
+        this.resize();
+        new ResizeObserver(() => this.resize()).observe(this.stage);
+        // Poster frame right away, the rest when the section gets close
+        this.load(0);
+      }
+      src(i) { return `frames/${this.name}/${SIZE}/${String(i + 1).padStart(3, '0')}.webp`; }
+      load(i) {
+        this.pending ||= new Map();
+        if (!this.pending.has(i)) this.pending.set(i, this._fetch(i));
+        return this.pending.get(i);
+      }
+      _fetch(i) {
+        return new Promise(res => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            const done = () => {
+              this.frames[i] = img; this.loaded++; this.dirty = true;
+              const pct = Math.round(this.loaded / this.count * 100);
+              this.loadLabel.textContent = pct + '%';
+              if (this.loaded === this.count) this.loadLabel.classList.add('done');
+              res();
+            };
+            img.decode ? img.decode().then(done, done) : done();
+          };
+          img.onerror = res;
+          img.src = this.src(i);
+        });
+      }
+      start() {
+        if (this.started) return;
+        this.started = true;
+        // Coarse-to-fine order: every 16th frame, then 8th, 4th, 2nd, rest.
+        // Scrubbing works almost at once and just gets smoother as frames arrive.
+        const order = [], seen = new Set();
+        for (const step of [16, 8, 4, 2, 1])
+          for (let i = 0; i < this.count; i += step)
+            if (!seen.has(i)) { seen.add(i); order.push(i); }
+        if (!seen.has(this.count - 1)) order.splice(1, 0, this.count - 1);
+        let next = 0;
+        const worker = async () => { while (next < order.length) await this.load(order[next++]); };
+        for (let k = 0; k < 6; k++) worker();
+      }
+      resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const w = Math.round(this.stage.clientWidth * dpr);
+        const h = Math.round(this.stage.clientHeight * dpr);
+        if (w === this.canvas.width && h === this.canvas.height) return;
+        this.canvas.width = w; this.canvas.height = h;
+        this.dirty = true;
+      }
+      nearest(i) {
+        if (this.frames[i]) return this.frames[i];
+        for (let d = 1; d < this.count; d++) {
+          if (this.frames[i - d]) return this.frames[i - d];
+          if (this.frames[i + d]) return this.frames[i + d];
+        }
+        return null;
+      }
+      progress() {
+        const rect = this.section.getBoundingClientRect();
+        const total = this.section.offsetHeight - this.stage.offsetHeight;
+        return clamp(-rect.top / total);
+      }
+      draw(img) {
+        const { ctx, canvas } = this;
+        const w = canvas.width, h = canvas.height;
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const portrait = w / h < 0.9;
+        let s = Math.max(w / iw, h / ih), cy = h / 2;
+        if (portrait) {
+          // Don't zoom a 16:9 clip to full phone height (crops 75% away).
+          // Keep the dish in the upper half and fade it into the page.
+          s = Math.max((w / iw) * 1.7, (h * 0.52) / ih);
+          cy = h * 0.36;
+        }
+        const dw = iw * s, dh = ih * s, dy = cy - dh / 2;
+        let dx = (w - dw) / 2;
+        if (!portrait) {
+          // Slide the dish away from the copy, using only the crop overflow (never reveals an edge)
+          const shift = Math.min((dw - w) / 2, w * 0.16);
+          dx += this.textRight ? -shift : shift;
+        }
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, dx, dy, dw, dh);
+        if (portrait && dh < h) {
+          const top = ctx.createLinearGradient(0, dy, 0, dy + dh * 0.28);
+          top.addColorStop(0, BG); top.addColorStop(1, 'rgba(21,17,14,0)');
+          ctx.fillStyle = top; ctx.fillRect(0, dy - 1, w, dh * 0.28 + 1);
+          const bot = ctx.createLinearGradient(0, dy + dh * 0.7, 0, dy + dh);
+          bot.addColorStop(0, 'rgba(21,17,14,0)'); bot.addColorStop(1, BG);
+          ctx.fillStyle = bot; ctx.fillRect(0, dy + dh * 0.7, w, dh * 0.3 + 1);
+        }
+      }
+      update() {
+        const p = this.progress();
+        const target = p * (this.count - 1);
+        // Ease toward the target frame so wheel steps read as smooth motion
+        this.current = reduceMotion ? target : this.current + (target - this.current) * 0.22;
+        if (Math.abs(target - this.current) < 0.01) this.current = target;
+        const idx = Math.round(this.current);
+        const img = this.nearest(idx);
+        if (img && (idx !== this.drawn || this.dirty)) {
+          this.draw(img);
+          this.drawn = this.frames[idx] ? idx : -1; // redraw once the exact frame lands
+          this.dirty = false;
+        }
+        this.fill.style.transform = `scaleX(${p})`;
+        for (const bt of this.beats) {
+          const f = 0.06;
+          const o = clamp((p - bt.a) / f) * clamp((bt.b - p) / f);
+          const y = (1 - o) * (p < (bt.a + bt.b) / 2 ? 24 : -24);
+          bt.el.style.opacity = o.toFixed(3);
+          bt.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+          const live = o > 0.5;
+          if (live !== bt.live) { bt.live = live; bt.el.classList.toggle('live', live); bt.el.inert = !live; }
+        }
+      }
+    }
+
+    const scrubs = [...document.querySelectorAll('.scrub')].map(s => new Scrub(s));
+    const active = new Set();
+    // Start downloading a sequence when it is ~1.5 screens away; render only while on screen
+    const nearIO = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) scrubs.find(s => s.section === e.target).start();
+    }, { rootMargin: '150% 0px' });
+    const viewIO = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const s = scrubs.find(s => s.section === e.target);
+        e.isIntersecting ? active.add(s) : active.delete(s);
+      }
+    });
+    scrubs.forEach(s => { nearIO.observe(s.section); viewIO.observe(s.section); });
+    scrubs[0].start(); // the burger is right below the hero
+
+    const loop = () => { for (const s of active) s.update(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+
+    /* ---------- Menu filter ---------- */
+    const chips = document.querySelectorAll('.chip');
+    const dishes = document.querySelectorAll('.dish');
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
+      dishes.forEach(d => { d.hidden = f !== 'all' && d.dataset.cat !== f; });
+    }));
+
+    /* ---------- Booking form ---------- */
+    const form = document.getElementById('booking-form');
+    const card = document.getElementById('form-card');
+    const el = k => form.elements[k];
+    const dateEl = el('date'), timeEl = el('time');
+    const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const maxDay = new Date(today); maxDay.setDate(maxDay.getDate() + 30);
+    dateEl.min = iso(today); dateEl.max = iso(maxDay); dateEl.value = iso(today);
+
+    const fmt = m => {
+      const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1;
+      return `${h12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+    };
+    const buildTimes = () => {
+      const prev = timeEl.value;
+      const isToday = dateEl.value === iso(today);
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes() + 60; // need an hour's notice
+      timeEl.length = 1;
+      for (let m = 12 * 60; m <= 22 * 60; m += 30) {
+        if (isToday && m < nowMin) continue;
+        const o = new Option(fmt(m), fmt(m));
+        timeEl.add(o);
+      }
+      if (timeEl.length === 1) timeEl.options[0].textContent = 'Fully booked today. Try tomorrow.';
+      else timeEl.options[0].textContent = 'Select a time';
+      if ([...timeEl.options].some(o => o.value === prev)) timeEl.value = prev;
+    };
+    dateEl.addEventListener('change', buildTimes);
+    buildTimes();
+
+    let guests = 2;
+    const gOut = document.getElementById('guests-out'), gIn = document.getElementById('guests');
+    form.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+      guests = clamp(guests + +b.dataset.step, 1, 12);
+      gIn.value = guests;
+      gOut.textContent = guests === 12 ? '12 guests (max)' : `${guests} guest${guests > 1 ? 's' : ''}`;
+    }));
+
+    const phoneOk = v => /^(?:\+?880|0)1[3-9]\d{8}$/.test(v.replace(/[\s-]/g, ''));
+    const checks = {
+      name: () => el('name').value.trim().length >= 2,
+      phone: () => phoneOk(el('phone').value),
+      date: () => dateEl.value && dateEl.value >= dateEl.min && dateEl.value <= dateEl.max,
+      time: () => !!timeEl.value,
+    };
+    const validate = (key) => {
+      const ok = checks[key]();
+      el(key).closest('.field').classList.toggle('invalid', !ok);
+      el(key).setAttribute('aria-invalid', !ok);
+      return ok;
+    };
+    Object.keys(checks).forEach(k => {
+      el(k).addEventListener('blur', () => el(k).value && validate(k));
+      el(k).addEventListener('input', () => el(k).closest('.field').classList.contains('invalid') && validate(k));
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = Object.keys(checks).filter(k => !validate(k));
+      if (bad.length) { el(bad[0]).focus(); return; }
+      // Front-end only: hook this up to your booking backend / API here.
+      const d = new Date(dateEl.value + 'T00:00');
+      const day = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('success-text').textContent =
+        `${el('name').value.trim().split(' ')[0]}, we've got your request for ${guests} on ${day} at ${timeEl.value}. We'll confirm by phone shortly.`;
+      card.classList.add('done');
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+    document.getElementById('book-again').addEventListener('click', () => {
+      form.reset(); guests = 2; gIn.value = 2; gOut.textContent = '2 guests';
+      dateEl.value = iso(today); buildTimes();
+      form.querySelectorAll('.invalid').forEach(f => f.classList.remove('invalid'));
+      card.classList.remove('done');
+    });
+  })();
+  </script>
+</body>
+</html>
